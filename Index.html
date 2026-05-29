@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no"/>
+<meta name="apple-mobile-web-app-capable" content="yes"/>
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"/>
+<meta name="apple-mobile-web-app-title" content="Workout"/>
+<meta name="theme-color" content="#0d0d1a"/>
+<link rel="manifest" href="data:application/json;base64,eyJuYW1lIjoiNy1EYXkgV29ya291dCBUcmFja2VyIiwic2hvcnRfbmFtZSI6IldvcmtvdXQiLCJzdGFydF91cmwiOiIuIiwiZGlzcGxheSI6InN0YW5kYWxvbmUiLCJiYWNrZ3JvdW5kX2NvbG9yIjoiIzBkMGQxYSIsInRoZW1lX2NvbG9yIjoiIzBkMGQxYSIsIm9yaWVudGF0aW9uIjoicG9ydHJhaXQifQ=="/>
+<title>7-Day Workout Tracker</title>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Space+Mono:wght@400;700&display=swap" rel="stylesheet"/>
+<style>
+:root{--orange:#FF6B35;--red:#FF3366;--green:#00C9A7;--bg:#0d0d1a;--card:#111118;--border:#1e1e30;}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+body{background:var(--bg);color:#fff;font-family:'Space Mono',monospace;min-height:100vh;padding-bottom:100px;background-image:radial-gradient(ellipse at 20% 10%,#1a0a2e 0%,transparent 50%),radial-gradient(ellipse at 80% 90%,#0a1a2e 0%,transparent 50%);overflow-x:hidden;}
+@keyframes fadeInUp{from{opacity:0;transform:translateY(30px);}to{opacity:1;transform:translateY(0);}}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+@keyframes pulse{0%,100%{transform:scale(1);}50%{transform:scale(1.05);}}
+@keyframes glow{0%,100%{box-shadow:0 0 5px var(--green)44;}50%{box-shadow:0 0 20px var(--green)88;}}
+@keyframes bounce{0%,100%{transform:translateY(0);}50%{transform:translateY(-8px);}}
+@keyframes ringPulse{0%{transform:scale(1);opacity:1;}100%{transform:scale(1.5);opacity:0;}}
+@keyframes pop{0%{transform:scale(0.6);opacity:0;}60%{transform:scale(1.1);}100%{transform:scale(1);opacity:1;}}
+.header{background:linear-gradient(135deg,#1a0a2e,#0d0d1a);padding:52px 20px 20px;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10;}
+.header-label{font-size:10px;letter-spacing:4px;color:var(--orange);margin-bottom:4px;}
+.header-title{font-family:'Bebas Neue',sans-serif;font-size:38px;letter-spacing:3px;line-height:1;}
+.header-sub{margin-top:8px;font-size:10px;color:#444;letter-spacing:2px;}
+.section{max-width:480px;margin:0 auto;padding:20px 16px 0;}
+.section-label{font-size:9px;letter-spacing:3px;color:#444;margin-bottom:12px;}
+.day-grid{display:flex;gap:8px;flex-wrap:wrap;}
+.day-btn{width:52px;height:52px;border-radius:12px;border:1px solid #222;background:#111;color:#444;cursor:pointer;font-family:'Space Mono',monospace;font-weight:700;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;transition:all 0.2s;font-size:13px;opacity:0;animation:fadeInUp 0.3s ease forwards;}
+.day-btn:nth-child(1){animation-delay:0.05s;}
+.day-btn:nth-child(2){animation-delay:0.10s;}
+.day-btn:nth-child(3){animation-delay:0.15s;}
+.day-btn:nth-child(4){animation-delay:0.20s;}
+.day-btn:nth-child(5){animation-delay:0.25s;}
+.day-btn:nth-child(6){animation-delay:0.30s;}
+.day-btn:nth-child(7){animation-delay:0.35s;}
+.day-btn .d-label{font-size:8px;letter-spacing:1px;}
+.day-btn .d-icon{font-size:15px;}
+.day-btn.active{border-width:2px;transform:scale(1.08);}
+.day-btn.done{border-color:var(--green)!important;color:var(--green)!important;background:#0a1a12!important;}
+.day-btn:active{transform:scale(0.92);}
+.workout-card{border-radius:20px;padding:20px;position:relative;overflow:hidden;border:1px solid rgba(255,107,53,0.25);margin-top:16px;opacity:0;animation:fadeInUp 0.5s ease 0.1s forwards;}
+.wc-top{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:16px;}
+.wc-day-label{font-size:9px;letter-spacing:3px;margin-bottom:4px;}
+.wc-title{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:2px;}
+.wc-count{text-align:right;}
+.wc-count-num{font-family:'Bebas Neue',sans-serif;font-size:28px;}
+.wc-count-label{font-size:8px;color:#444;letter-spacing:2px;}
+.progress-bar{height:4px;background:#1a1a2e;border-radius:4px;margin-bottom:18px;overflow:hidden;}
+.progress-fill{height:100%;border-radius:4px;transition:width 0.6s cubic-bezier(0.34,1.56,0.64,1);}
+.ex-list{display:flex;flex-direction:column;gap:10px;}
+.ex-item{background:#0d0d1a;border:1px solid #222;border-radius:14px;padding:14px;display:flex;align-items:center;gap:12px;transition:all 0.3s cubic-bezier(0.34,1.56,0.64,1);opacity:0;animation:fadeInUp 0.4s ease forwards;}
+.ex-item:nth-child(1){animation-delay:0.15s;}
+.ex-item:nth-child(2){animation-delay:0.22s;}
+.ex-item:nth-child(3){animation-delay:0.29s;}
+.ex-item:nth-child(4){animation-delay:0.36s;}
+.ex-item.done{background:#0a1a0a;border-color:var(--green);animation:glow 2s ease infinite,fadeInUp 0.4s ease forwards;}
+.ex-check{width:28px;height:28px;border-radius:8px;border:2px solid #333;background:transparent;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;font-size:14px;transition:all 0.2s;color:#fff;font-weight:700;}
+.ex-item.done .ex-check{background:var(--green);border-color:var(--green);animation:bounce 0.4s ease;}
+.ex-info{flex:1;}
+.ex-name{font-weight:700;font-size:13px;letter-spacing:0.5px;margin-bottom:3px;transition:all 0.3s;}
+.ex-item.done .ex-name{text-decoration:line-through;color:var(--green);}
+.ex-target{font-size:9px;color:#444;letter-spacing:2px;}
+.timer-wrap{display:flex;flex-direction:column;align-items:center;gap:6px;flex-shrink:0;}
+.timer-ring{position:relative;width:44px;height:44px;}
+.timer-text{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);font-size:9px;font-weight:700;font-family:'Space Mono',monospace;}
+.timer-btn{border:none;border-radius:20px;padding:5px 10px;font-size:10px;font-weight:700;cursor:pointer;font-family:'Space Mono',monospace;letter-spacing:1px;transition:all 0.2s;white-space:nowrap;}
+.timer-btn.start{background:var(--orange);color:#fff;}
+.timer-btn.start:active{transform:scale(0.9);}
+.timer-btn.pause{background:#2a1a1a;color:#fff;border:1px solid #333;}
+.timer-btn.reset{background:#1a1a2e;color:#888;border:1px solid #333;}
+.celebrate{margin-top:14px;background:linear-gradient(135deg,#0a2a1a,#0d1a0a);border:1px solid var(--green);border-radius:16px;padding:20px;text-align:center;opacity:0;animation:pop 0.6s cubic-bezier(0.34,1.56,0.64,1) forwards;}
+.celebrate-title{font-family:'Bebas Neue',sans-serif;font-size:24px;letter-spacing:2px;color:var(--green);margin:8px 0 4px;}
+.celebrate-sub{font-size:10px;color:#555;letter-spacing:1px;}
+.trophy{margin-top:14px;background:linear-gradient(135deg,#1a0a2e,#0a1a2e);border:1px solid var(--orange);border-radius:16px;padding:24px;text-align:center;opacity:0;animation:pop 0.7s cubic-bezier(0.34,1.56,0.64,1) 0.2s forwards;}
+.trophy-title{font-family:'Bebas Neue',sans-serif;font-size:30px;letter-spacing:3px;color:var(--orange);margin:8px 0 4px;}
+.tip{margin-top:14px;padding:14px;background:#0d0d1a;border:1px solid #1a1a2e;border-radius:14px;opacity:0;animation:fadeInUp 0.5s ease 0.4s forwards;}
+.tip-label{font-size:9px;color:var(--orange);letter-spacing:3px;margin-bottom:6px;}
+.tip-text{font-size:11px;color:#555;line-height:1.8;letter-spacing:0.5px;}
+.partner-bar{position:fixed;bottom:0;left:0;right:0;background:linear-gradient(180deg,transparent,#0d0d1a 30%);padding:30px 16px 20px;z-index:100;display:flex;align-items:center;justify-content:center;gap:10px;pointer-events:none;}
+.partner-bar>*{pointer-events:auto;}
+.partner-avatar{width:48px;height:48px;border-radius:50%;background:linear-gradient(135deg,var(--orange),var(--red));display:flex;align-items:center;justify-content:center;font-size:24px;border:2px solid #fff2;box-shadow:0 4px 20px rgba(255,107,53,0.3);cursor:pointer;transition:all 0.3s;position:relative;}
+.partner-avatar:active{transform:scale(0.9);}
+.partner-avatar.speaking{animation:pulse 0.8s ease infinite;box-shadow:0 0 30px rgba(255,107,53,0.5);}
+.partner-avatar::after{content:'';position:absolute;inset:-4px;border-radius:50%;border:2px solid var(--orange);opacity:0;}
+.partner-avatar.speaking::after{animation:ringPulse 1.5s ease infinite;}
+.partner-bubble{background:#1a1a2e;border:1px solid #2a2a3e;border-radius:16px;padding:10px 14px;max-width:220px;font-size:11px;color:#ccc;line-height:1.5;position:relative;opacity:0;transform:translateY(10px);transition:all 0.3s ease;}
+.partner-bubble.show{opacity:1;transform:translateY(0);}
+.partner-bubble::after{content:'';position:absolute;bottom:14px;left:-6px;width:10px;height:10px;background:#1a1a2e;border-left:1px solid #2a2a3e;border-bottom:1px solid #2a2a3e;transform:rotate(45deg);}
+.partner-mute{background:#1a1a2e;border:1px solid #333;border-radius:50%;width:32px;height:32px;display:flex;align-items:center;justify-content:center;font-size:14px;cursor:pointer;color:#888;transition:all 0.2s;}
+.partner-mute.muted{color:var(--red);border-color:var(--red);}
+#confetti{position:fixed;top:0;left:0;pointer-events:none;z-index:200;}
+.install-prompt{position:fixed;top:0;left:0;right:0;background:linear-gradient(90deg,var(--orange),var(--red));padding:12px 16px;text-align:center;font-size:11px;font-weight:700;letter-spacing:1px;z-index:999;transform:translateY(-100%);transition:transform 0.4s ease;cursor:pointer;}
+.install-prompt.show{transform:translateY(0);}
+</style>
+</head>
+<body>
+<canvas id="confetti"></canvas>
+<div class="header"><div style="max-width:480px;margin:0 auto"><div class="header-label">YOUR 7-DAY</div><div class="header-title">WORKOUT TRACKER</div><div class="header-sub">CONSISTENCY PASS STRENGTH 💯</div></div></div>
+<div class="section"><div class="section-label">SELECT DAY</div><div class="day-grid" id="dayGrid"></div></div>
+<div class="section"><div id="workoutCard"></div><div id="celebrateBox"></div><div id="trophyBox"></div><div class="tip"><div class="tip-label">📈 PROGRESS TIP</div><div class="tip-text" id="tipText">Every 5 days → increase reps small small.<br>No overdo — consistency pass strength. 💯</div></div></div>
+<div class="partner-bar"><div class="partner-avatar" id="partnerAvatar" onclick="partnerSpeak('greeting')">🤖</div><div class="partner-bubble" id="partnerBubble">Tap me for motivation!</div><div class="partner-mute" id="partnerMute" onclick="toggleMute()">🔊</div></div>
+<script>
+const plan={1:{type:"Full Body",emoji:"💪",color:"#FF6B35"},2:{type:"Core",emoji:"🔥",color:"#FF3366"},3:{type:"Cardio",emoji:"🏃",color:"#00C9A7"},4:{type:"Full Body",emoji:"💪",color:"#FF6B35"},5:{type:"Core",emoji:"🔥",color:"#FF3366"},6:{type:"Cardio",emoji:"🏃",color:"#00C9A7"},7:{type:"Full Body",emoji:"💪",color:"#FF6B35"}};
+const exercises={"Full Body":[{name:"Push-ups",target:"10–15 reps",icon:"🙌"},{name:"Squats",target:"15–20 reps",icon:"🦵"},{name:"Lunges",target:"10 each leg",icon:"🚶"},{name:"Plank",target:"20–30 secs",icon:"🧘",timer:25}],Core:[{name:"Sit-ups",target:"15 reps",icon:"🔄"},{name:"Leg Raises",target:"10 reps",icon:"🦵"},{name:"Bicycle Crunch",target:"15 reps",icon:"🚲"},{name:"Plank",target:"30 secs",icon:"🧘",timer:30}],Cardio:[{name:"Jumping Jacks",target:"30 reps",icon:"⭐"},{name:"High Knees",target:"30 secs",icon:"🏃",timer:30},{name:"Run / Brisk Walk",target:"5–10 mins",icon:"🌿",timer:420}]};
+const partnerLines={greeting:["Let's crush this workout! 💪","You showed up — that's half the battle! 🔥","Ready to get stronger today?","No excuses, just results!"],start:["First exercise! Let's go!","Warm up complete — time to work!","You've got this!"],progress:["Halfway there! Keep pushing!","You're on fire! 🔥","Don't stop now!","Feel that burn — that's growth!"],timerDone:["Time's up! Great work!","Crushed it! Next one!","Solid effort! Keep moving!"],almostDone:["One more to go! Finish strong!","Almost there! Don't quit!","Final push! You can do it!"],complete:["DAY COMPLETE! You absolute legend! 🎉","Another day in the books! Proud of you!","Consistency wins — and you just proved it!","Rest up, warrior. Tomorrow we go again!"],tips:["Every 5 days → increase reps small small.","No overdo — consistency pass strength. 💯","Breathe deep. Form over speed always.","Hydrate! Your muscles need water to grow.","Sleep = gains. Don't skip recovery.","Track progress, not perfection."]};
+let currentDay=1,checked=JSON.parse(localStorage.getItem('wt_checked')||'{}'),completedDays=JSON.parse(localStorage.getItem('wt_done')||'{}'),timers={},voiceMuted=JSON.parse(localStorage.getItem('wt_mute')||'false'),deferredPrompt=null;
+function speak(text){if(voiceMuted||!window.speechSynthesis)return;window.speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.rate=1.1;u.pitch=1.0;u.volume=1.0;const voices=window.speechSynthesis.getVoices();const enVoice=voices.find(v=>v.lang.startsWith('en')&&(v.name.includes('Google')||v.name.includes('Samantha')||v.name.includes('Karen')));if(enVoice)u.voice=enVoice;const avatar=document.getElementById('partnerAvatar');avatar.classList.add('speaking');u.onend=()=>avatar.classList.remove('speaking');u.onerror=()=>avatar.classList.remove('speaking');window.speechSynthesis.speak(u);}
+function showBubble(text,duration=3000){const bubble=document.getElementById('partnerBubble');bubble.textContent=text;bubble.classList.add('show');setTimeout(()=>bubble.classList.remove('show'),duration);}
+function partnerSpeak(type){const lines=partnerLines[type]||partnerLines.greeting;const text=lines[Math.floor(Math.random()*lines.length)];showBubble(text,4000);speak(text);}
+function toggleMute(){voiceMuted=!voiceMuted;localStorage.setItem('wt_mute',JSON.stringify(voiceMuted));const btn=document.getElementById('partnerMute');btn.classList.toggle('muted',voiceMuted);btn.textContent=voiceMuted?'🔇':'🔊';if(!voiceMuted){showBubble("Voice partner is ON! 🔊",2000);speak("Voice partner is on!");}}
+function checkAutoSpeak(){const exList=exercises[plan[currentDay].type];const dayKey=`day${currentDay}`;const dayChecks=checked[dayKey]||{};const progress=exList.filter((_,i)=>dayChecks[i]).length;const total=exList.length;if(progress===1&&total>1)partnerSpeak('start');else if(progress===Math.floor(total/2)&&total>2)partnerSpeak('progress');else if(progress===total-1&&total>1)partnerSpeak('almostDone');else if(progress===total)partnerSpeak('complete');}
+function fireConfetti(){const canvas=document.getElementById('confetti');const ctx=canvas.getContext('2d');canvas.width=window.innerWidth;canvas.height=window.innerHeight;const particles=[];const colors=['#FF6B35','#FF3366','#00C9A7','#fff','#FFD700'];for(let i=0;i<80;i++){particles.push({x:canvas.width/2,y:canvas.height/2,vx:(Math.random()-0.5)*12,vy:(Math.random()-0.5)*12-4,life:1,decay:0.01+Math.random()*0.02,color:colors[Math.floor(Math.random()*colors.length)],size:3+Math.random()*5});}function animate(){ctx.clearRect(0,0,canvas.width,canvas.height);let alive=false;for(const p of particles){if(p.life<=0)continue;alive=true;p.x+=p.vx;p.y+=p.vy;p.vy+=0.15;p.life-=p.decay;ctx.globalAlpha=p.life;ctx.fillStyle=p.color;ctx.fillRect(p.x,p.y,p.size,p.size);}ctx.globalAlpha=1;if(alive)requestAnimationFrame(animate);}animate();}
+window.addEventListener('beforeinstallprompt',(e)=>{e.preventDefault();deferredPrompt=e;});
+function saveState(){localStorage.setItem('wt_checked',JSON.stringify(checked));localStorage.setItem('wt_done',JSON.stringify(completedDays));}
+function fmt(s){const m=Math.floor(s/60),sec=s%60;return m>0?`${m}:${sec.toString().padStart(2,'0')}`:`${sec}s`;}
+function getCircle(pct,color){const r=18,circ=2*Math.PI*r;const dash=circ*pct;return `<svg width="44" height="44"><circle cx="22" cy="22" r="${r}" fill="none" stroke="#2a2a3a" stroke-width="3"/><circle cx="22" cy="22" r="${r}" fill="none" stroke="${color}" stroke-width="3" stroke-dasharray="${circ}" stroke-dashoffset="${circ-dash}" stroke-linecap="round" style="transition:stroke-dashoffset 0.5s"/></svg>`;}
+function renderDayGrid(){const grid=document.getElementById('dayGrid');grid.innerHTML='';for(let d=1;d<=7;d++){const info=plan[d];const isActive=d===currentDay;const isDone=completedDays[d];const btn=document.createElement('div');btn.className='day-btn'+(isActive?' active':'')+(isDone?' done': '');if(isActive&&!isDone){btn.style.borderColor=info.color;btn.style.background=info.color+'22';btn.style.color=info.color;}btn.innerHTML=`<span class="d-label">D${d}</span><span class="d-icon">${isDone?'✓':info.emoji}</span>`;btn.onclick=()=>{currentDay=d;timers={};render();};grid.appendChild(btn);}}
+function renderWorkout(){const info=plan[currentDay];const exList=exercises[info.type];const dayKey=`day${currentDay}`;const dayChecks=checked[dayKey]||{};const progress=exList.filter((_,i)=>dayChecks[i]).length;const total=exList.length;const c=info.color;let exHTML='';exList.forEach((ex,i)=>{const done=!!dayChecks[i];let timerHTML='';if(ex.timer){if(!timers[i])timers[i]={remaining:ex.timer,running:false,done:false};const t=timers[i];const pct=(ex.timer-t.remaining)/ex.timer;const tColor=t.done?'#00C9A7':c;const ringText=t.done?'✓':fmt(t.remaining);const ringTextColor=t.done?'#00C9A7':'#fff';timerHTML=`<div class="timer-wrap"><div class="timer-ring">${getCircle(pct,tColor)}<div class="timer-text" style="color:${ringTextColor}">${ringText}</div></div>${t.done?`<button class="timer-btn reset" onclick="resetTimer(${i})">↺ Reset</button>`:`<button class="timer-btn ${t.running?'pause':'start'}" onclick="toggleTimer(${i})">${t.running?'⏸ PAUSE':'▶ START'}</button>`}</div>`;}exHTML+=`<div class="ex-item${done?' done':''}" id="ex-${i}"><div class="ex-check" onclick="toggleCheck(${i})">${done?'✓':''}</div><div class="ex-info"><div class="ex-name">${ex.icon} ${ex.name}</div><div class="ex-target">${ex.target}</div></div>${timerHTML}</div>`;});document.getElementById('workoutCard').innerHTML=`<div class="workout-card" style="background:linear-gradient(135deg,${c}18,#111);border-color:${c}44"><div style="position:absolute;top:0;left:0;right:0;height:3px;background:linear-gradient(90deg,${c},transparent)"></div><div class="wc-top"><div><div class="wc-day-label" style="color:${c}">DAY ${currentDay} OF 7</div><div class="wc-title">${info.emoji} ${info.type.toUpperCase()} DAY</div></div><div class="wc-count"><div class="wc-count-num" style="color:${c}">${progress}/${total}</div><div class="wc-count-label">DONE</div></div></div><div class="progress-bar"><div class="progress-fill" style="width:${(progress/total)*100}%;background:linear-gradient(90deg,${c},#fff8)"></div></div><div class="ex-list">${exHTML}</div></div>`;}
+function renderCelebrate(){const exList=exercises[plan[currentDay].type];const dayKey=`day${currentDay}`;const dayChecks=checked[dayKey]||{};const allDone=exList.every((_,i)=>dayChecks[i]);const box=document.getElementById('celebrateBox');const trophy=document.getElementById('trophyBox');const wasComplete=completedDays[currentDay];if(allDone&&!completedDays[currentDay]){completedDays[currentDay]=true;saveState();renderDayGrid();fireConfetti();}if(allDone){box.innerHTML=`<div class="celebrate"><div style="font-size:32px">🎉</div><div class="celebrate-title">DAY ${currentDay} COMPLETE!</div><div class="celebrate-sub">YOU SHOWED UP. THAT'S EVERYTHING.</div></div>`;}else{box.innerHTML='';}if(Object.keys(completedDays).length===7){trophy.innerHTML=`<div class="trophy"><div style="font-size:42px">🏆</div><div class="trophy-title">7 DAYS DONE!</div><div style="font-size:10px;color:#888;letter-spacing:1px">TIME TO UPGRADE THE ROUTINE 📈</div></div>`;if(!wasComplete)fireConfetti();}else{trophy.innerHTML='';}}
+function render(){renderDayGrid();renderWorkout();renderCelebrate();}
+window.toggleCheck=function(i){const dayKey=`day${currentDay}`;if(!checked[dayKey])checked[dayKey]={};checked[dayKey][i]=!checked[dayKey][i];saveState();checkAutoSpeak();render();};
+window.toggleTimer=function(i){const t=timers[i];if(!t)return;if(t.running){clearInterval(t.interval);t.running=false;}else{t.running=true;t.interval=setInterval(()=>{t.remaining--;if(t.remaining<=0){t.remaining=0;t.running=false;t.done=true;clearInterval(t.interval);partnerSpeak('timerDone');fireConfetti();}render();},1000);}render();};
+window.resetTimer=function(i){const ex=exercises[plan[currentDay].type][i];if(timers[i])clearInterval(timers[i].interval);timers[i]={remaining:ex.timer,running:false,done:false};render();};
+if(window.speechSynthesis){window.speechSynthesis.getVoices();window.speechSynthesis.onvoiceschanged=()=>window.speechSynthesis.getVoices();}
+document.getElementById('partnerMute').classList.toggle('muted',voiceMuted);document.getElementById('partnerMute').textContent=voiceMuted?'🔇':'🔊';
+setTimeout(()=>{showBubble("Tap me anytime for motivation! 💪",4000);},1500);
+(function rotateTip(){const tip=document.getElementById('tipText');const tips=partnerLines.tips;let idx=0;setInterval(()=>{idx=(idx+1)%tips.length;tip.style.opacity=0;setTimeout(()=>{tip.innerHTML=tips[idx];tip.style.opacity=1;},300);},8000);})();
+render();
+</script>
+</body>
+</html>
